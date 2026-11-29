@@ -2,24 +2,27 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
+	"time"
 
 	pb "github.com/ammar-alaa/common/api"
+	rabbitmq "github.com/ammar-alaa/common/rabbitmq"
 )
 
 type service struct {
 	store       OrderStore
 	stockClient pb.StockServiceClient
+	rabbitMq    *rabbitmq.RabbitMq
 }
 
-func NewService(store OrderStore, stockClient pb.StockServiceClient) *service {
-	return &service{store: store,
-		stockClient: stockClient}
+func NewService(store OrderStore, stockClient pb.StockServiceClient, rabbitMq *rabbitmq.RabbitMq) *service {
+	return &service{store: store, stockClient: stockClient, rabbitMq: rabbitMq}
 }
 
-func (s *service) CreateOrder(ctx context.Context,
-	OrderRequest CreateOrderRequest) (Order, error) {
+func (s *service) CreateOrder(ctx context.Context, OrderRequest CreateOrderRequest) (Order, error) {
 
 	var stockItems []*pb.ItemsWithQuantity
 	for _, item := range OrderRequest.Items {
@@ -68,5 +71,29 @@ func (s *service) CreateOrder(ctx context.Context,
 		return Order{}, fmt.Errorf("create order: %w", err)
 	}
 
+	// 10req/s -> 10 routines ->
+	go func(o Order) {
+		pubCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+
+		if err := s.publishOrderCreated(pubCtx, rabbitmq.OrderCreatedQueue, o); err != nil {
+			log.Printf("ERROR: failed to publish order created event (order_id=%s): %v", o.ID, err)
+		}
+	}(order)
+
 	return order, nil
+}
+
+func (s *service) publishOrderCreated(ctx context.Context, queueName string, orderCrEvent Order) error {
+
+	payload, marshalErr := json.Marshal(orderCrEvent)
+	if marshalErr != nil {
+		return fmt.Errorf("marshal order event: %w", marshalErr)
+	}
+
+	err := rabbitmq.Producer(ctx, payload, queueName, s.rabbitMq)
+	if err != nil {
+		return err
+	}
+	return nil
 }
