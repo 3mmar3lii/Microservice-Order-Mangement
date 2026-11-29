@@ -12,12 +12,14 @@ import (
 	pb "github.com/ammar-alaa/common/api"
 	grpcutil "github.com/ammar-alaa/common/grpc"
 	postgres "github.com/ammar-alaa/common/postgres"
+	rabbitmq "github.com/ammar-alaa/common/rabbitmq"
 )
 
 var (
-	grpcAddr     = common.EnvString("GRPC_ADDR", "localhost:2000")
+	grpcAddr      = common.EnvString("GRPC_ADDR", "localhost:2000")
 	ORDERS_DB_URL = common.EnvString("ORDERS_DB_URL", "postgres://ammar:secret@localhost:5432/orders_db?sslmode=disable")
-	STOCK_ADDR = common.EnvString("STOCK_ADDR", "localhost:2001")
+	STOCK_ADDR    = common.EnvString("STOCK_ADDR", "localhost:2001")
+	RABBITMQ_URL  = common.EnvString("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 )
 
 func main() {
@@ -35,8 +37,15 @@ func main() {
 
 	// Store creation
 	store := NewPostgresOrderStore(ctx, pool)
+	// Inject rabbit mq into order service
+	rmq, err := rabbitmq.NewRabbitMq(RABBITMQ_URL)
+	if err != nil {
+		log.Fatalf("Error while inlize the rabbit mq  : %v", err.Error())
+	}
+	// Pass here the order created config on bootstrap
+	rmq.QueueDeclare(rabbitmq.DefaultOrderCreatedConfig)
 	// Pass store to service layer
-	svc := NewService(store, stockClient)
+	svc := NewService(store, stockClient, rmq)
 
 	// 1. Initialize TCP listener on port 2000
 	lis, err := net.Listen("tcp", grpcAddr)
@@ -59,6 +68,7 @@ func main() {
 		lis.Close()
 		conn.Close()
 		pool.Close()
+		rmq.Close()
 	}()
 
 }
