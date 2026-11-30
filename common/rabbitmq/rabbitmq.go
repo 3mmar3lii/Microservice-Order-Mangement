@@ -18,7 +18,7 @@ type RabbitMq struct {
 func NewRabbitMq(url string) (*RabbitMq, error) {
 	r := &RabbitMq{url: url}
 	if err := r.Connect(); err != nil {
-		return &RabbitMq{}, errors.New("Error While open connection with rabbit mq server ")
+		return nil, fmt.Errorf("initialize RabbitMQ: %w", err)
 	}
 	return r, nil
 }
@@ -46,7 +46,6 @@ func (r *RabbitMq) QueueDeclare(cfg QueueConfig) error {
 
 	r.mux.Lock()
 	defer r.mux.Unlock()
-	
 
 	if r.channel == nil {
 		return errors.New("rabbitmq channel is not initialized")
@@ -68,7 +67,7 @@ func (r *RabbitMq) QueueDeclare(cfg QueueConfig) error {
 
 func (r *RabbitMq) failOnError(err error, msg string) error {
 	if err != nil {
-		return fmt.Errorf("%s: %s", msg, err)
+		return fmt.Errorf("%s: %w", msg, err)
 	}
 	return nil
 }
