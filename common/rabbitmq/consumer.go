@@ -6,24 +6,13 @@ import (
 )
 
 // MessageHandler processes the raw message bytes. Return nil to Ack, or an error to Nack.
-type MessageHandler func(ctx context.Context, body []byte) error
+type MessageHandler func(ctx context.Context, body []byte)  error
 
-func (r *RabbitMq) Consume(ctx context.Context, cfg QueueConfig, consumerTag string, handler MessageHandler) error {
-	q, err := r.channel.QueueDeclare(
-		cfg.Name,
-		cfg.Durable,
-		cfg.AutoDelete,
-		cfg.Exclusive,
-		cfg.NoWait,
-		cfg.Args,
-	)
-	if err != nil {
-		return err
-	}
+func Consume(ctx context.Context, queueName string, cfg QueueConfig, consumerTag string, rabbitMQ *RabbitMq, handler MessageHandler) error {
 
-	msgs, err := r.channel.ConsumeWithContext(
+	msgs, err := rabbitMQ.channel.ConsumeWithContext(
 		ctx,
-		q.Name,
+		queueName,
 		consumerTag,
 		false,
 		cfg.Exclusive, // exclusive
@@ -46,8 +35,9 @@ func (r *RabbitMq) Consume(ctx context.Context, cfg QueueConfig, consumerTag str
 					return // RabbitMQ channel closed
 				}
 
-				if err := handler(ctx, d.Body); err != nil {
-					log.Printf("error processing message from %s: %v", q.Name, err)
+				err := handler(ctx, d.Body);
+				if  err != nil {
+					log.Printf("error processing message from %s: %v", queueName, err)
 					// Nack(multiple: false, requeue: true) puts the message back in the queue to retry
 					_ = d.Nack(false, true)
 					continue
