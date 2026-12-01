@@ -2,31 +2,42 @@ package main
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
+	"time"
 
 	"github.com/ammar-alaa/common"
-	_ "github.com/joho/godotenv/autoload"
 	rabbitmq "github.com/ammar-alaa/common/rabbitmq"
+	_ "github.com/joho/godotenv/autoload"
 )
 
 var (
-	RABBITMQ_URL = common.EnvString("RABBITMQ_URL", "amqp://ammar:secret@localhost:5672/")
+	RABBITMQ_URL  = common.EnvString("RABBITMQ_URL", "amqp://ammar:secret@localhost:5672/")
+	PAYMENT_ADDRS = common.EnvString("PAYMENT_ADDRS", "localhost:5500")
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
 	rmq, err := rabbitmq.NewRabbitMq(RABBITMQ_URL)
 	if err != nil {
-		log.Fatalf("initialize RabbitMQ: %v", err)
+		return fmt.Errorf("initialize RabbitMQ: %w", err)
 	}
 	defer rmq.Close()
 
 	if err := rmq.QueueDeclare(rabbitmq.DefaultOrderCreatedConfig); err != nil {
-		log.Fatalf("declare order-created queue: %v", err)
+		return fmt.Errorf("declare order-created queue: %w", err)
 	}
 
 	stripeSvc := NewStripe()
@@ -40,9 +51,38 @@ func main() {
 		rmq,
 		orderHandler.Handle,
 	); err != nil {
-		log.Fatalf("start order-created consumer: %v", err)
+		return fmt.Errorf("start order-created consumer: %w", err)
 	}
 
+	mux := http.NewServeMux()
+	handler := NewHandler()
+	handler.RegisterRoutes(mux)
+	server := &http.Server{
+		Addr:    PAYMENT_ADDRS,
+		Handler: mux,
+	}
+
+	serverErr := make(chan error, 1)
+	go func() {
+		serverErr <- server.ListenAndServe()
+	}()
+
+	log.Printf("Listening for incoming webhooks on %s", PAYMENT_ADDRS)
 	log.Printf("Listening for order-created events on %s", rabbitmq.OrderCreatedQueue)
-	<-ctx.Done()
+
+	select {
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			_ = server.Close()
+			return fmt.Errorf("shut down payment HTTP server: %w", err)
+		}
+		return nil
+	case err := <-serverErr:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return fmt.Errorf("payment HTTP server failed: %w", err)
+	}
 }
