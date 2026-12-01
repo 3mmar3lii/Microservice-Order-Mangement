@@ -6,26 +6,26 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/ammar-alaa/common"
-	_ "github.com/joho/godotenv/autoload"
 	stripe "github.com/stripe/stripe-go/v87"
 	"github.com/stripe/stripe-go/v87/webhook"
 )
 
 const ErrorWhileProcessPayment = "Error while processing payment; try again later"
 
-var STRIPE_WEBHOOK_SECRET = common.EnvString("STRIPE_WEBHOOK_SECRET", "")
+type handler struct {
+	webhookSecret string
+}
 
-type handler struct{}
-
-func NewHandler() *handler {
-	return &handler{}
+func NewHandler(webhookSecret string) *handler {
+	return &handler{webhookSecret: webhookSecret}
 }
 
 func (p *handler) PaymentHandlerWebhook(w http.ResponseWriter, req *http.Request) {
 	defer req.Body.Close()
-	if STRIPE_WEBHOOK_SECRET == "" {
+	if p == nil || strings.TrimSpace(p.webhookSecret) == "" {
 		log.Print("STRIPE_WEBHOOK_SECRET is not configured")
 		common.WriteError(w, http.StatusInternalServerError, ErrorWhileProcessPayment)
 		return
@@ -42,7 +42,7 @@ func (p *handler) PaymentHandlerWebhook(w http.ResponseWriter, req *http.Request
 	}
 
 	signatureHeader := req.Header.Get("Stripe-Signature")
-	event, err := webhook.ConstructEvent(payload, signatureHeader, STRIPE_WEBHOOK_SECRET)
+	event, err := webhook.ConstructEvent(payload, signatureHeader, p.webhookSecret)
 	if err != nil {
 		log.Printf("verify Stripe webhook signature: %v", err)
 		common.WriteError(w, http.StatusBadRequest, ErrorWhileProcessPayment)

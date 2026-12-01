@@ -16,8 +16,9 @@ import (
 )
 
 var (
-	RABBITMQ_URL  = common.EnvString("RABBITMQ_URL", "amqp://ammar:secret@localhost:5672/")
-	PAYMENT_ADDRS = common.EnvString("PAYMENT_ADDRS", "localhost:5500")
+	RABBITMQ_URL          = common.EnvString("RABBITMQ_URL", "amqp://ammar:secret@localhost:5672/")
+	PAYMENT_ADDRS         = common.EnvString("PAYMENT_ADDRS", "localhost:5500")
+	STRIPE_WEBHOOK_SECRET = common.EnvString("STRIPE_WEBHOOK_SECRET", "")
 )
 
 func main() {
@@ -55,7 +56,7 @@ func run() error {
 	}
 
 	mux := http.NewServeMux()
-	handler := NewHandler()
+	handler := NewHandler(STRIPE_WEBHOOK_SECRET)
 	handler.RegisterRoutes(mux)
 	server := &http.Server{
 		Addr:    PAYMENT_ADDRS,
