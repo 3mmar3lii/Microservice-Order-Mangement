@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
 	"strings"
 
 	"github.com/ammar-alaa/common"
@@ -25,30 +24,31 @@ func NewStripe() *Stripe {
 	}
 }
 
-func (s *Stripe) Process(ctx context.Context, order Order) error {
+func (s *Stripe) Process(ctx context.Context, order Order) (string, error) {
 	return s.ProcessPayment(ctx, order)
 }
 
-func (s *Stripe) ProcessPayment(ctx context.Context, order Order) error {
+func (s *Stripe) ProcessPayment(ctx context.Context, order Order) (string, error) {
 	if s == nil || s.client == nil {
-		return fmt.Errorf("Stripe client is not initialized")
+		return "", fmt.Errorf("Stripe client is not initialized")
 	}
 	if strings.TrimSpace(STRIPE_SECRET_KEY) == "" {
-		return fmt.Errorf("STRIPE_SECRET_KEY is not configured")
+		return "", fmt.Errorf("STRIPE_SECRET_KEY is not configured")
 	}
 	if strings.TrimSpace(order.ID) == "" {
-		return fmt.Errorf("order ID is required")
+		return "", fmt.Errorf("order ID is required")
 	}
 
 	total, currency, err := totalOrderPrice(order)
 	if err != nil {
-		return fmt.Errorf("calculate total for order %q: %w", order.ID, err)
+		return "", fmt.Errorf("calculate total for order %q: %w", order.ID, err)
 	}
 
 	params := &stripe.CheckoutSessionCreateParams{
-		Mode:       stripe.String(string(stripe.CheckoutSessionModePayment)),
-		SuccessURL: stripe.String("https://example.com/success"),
-		CancelURL:  stripe.String("https://example.com/cancel"),
+		Mode:              stripe.String(string(stripe.CheckoutSessionModePayment)),
+		SuccessURL:        stripe.String("https://example.com/success"),
+		CancelURL:         stripe.String("https://example.com/cancel"),
+		ClientReferenceID: stripe.String(order.ID),
 		LineItems: []*stripe.CheckoutSessionCreateLineItemParams{
 			{
 				PriceData: &stripe.CheckoutSessionCreateLineItemPriceDataParams{
@@ -65,17 +65,15 @@ func (s *Stripe) ProcessPayment(ctx context.Context, order Order) error {
 
 	session, err := s.client.V1CheckoutSessions.Create(ctx, params)
 	if err != nil {
-		return fmt.Errorf("create checkout session for order %q: %w", order.ID, err)
+		return "", fmt.Errorf("create checkout session for order %q: %w", order.ID, err)
 	}
 	if session == nil || strings.TrimSpace(session.URL) == "" {
-		return fmt.Errorf("Stripe returned an empty checkout session URL for order %q", order.ID)
+		return "", fmt.Errorf("Stripe returned an empty checkout session URL for order %q", order.ID)
 	}
 
-	log.Printf("Created Stripe checkout session for order %s: %s", order.ID, session.URL)
 
-	return nil
+	return session.URL, nil
 }
-
 
 func totalOrderPrice(order Order) (int64, string, error) {
 	var total int64

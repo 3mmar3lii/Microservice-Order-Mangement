@@ -6,11 +6,11 @@ import (
 
 // Queue Names (organized by service domain)
 const (
-	OrderCreatedQueue   = "order.created"
-	OrderPaidQueue      = "order.paid"
+	OrderCreatedQueue = "order.created"
+	OrderPaidQueue    = "order.paid"
 )
 
-// Exchange Names 
+// Exchange Names
 const (
 	OrdersExchange   = "orders.exchange"
 	PaymentsExchange = "payments.exchange"
@@ -29,11 +29,19 @@ type QueueConfig struct {
 	AutoDelete bool
 	Exclusive  bool
 	NoWait     bool
-	Args 			 amqp.Table
+	Args       amqp.Table
 }
 
 var DefaultOrderCreatedConfig = QueueConfig{
 	Name:       OrderCreatedQueue,
+	Durable:    true,
+	AutoDelete: false,
+	Exclusive:  false,
+	NoWait:     false,
+}
+
+var DefaultOrderPaidConfig = QueueConfig{
+	Name:       OrderPaidQueue,
 	Durable:    true,
 	AutoDelete: false,
 	Exclusive:  false,

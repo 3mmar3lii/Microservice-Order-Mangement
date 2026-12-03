@@ -16,8 +16,9 @@ import (
 )
 
 var (
-	RABBITMQ_URL  = common.EnvString("RABBITMQ_URL", "amqp://ammar:secret@localhost:5672/")
-	PAYMENT_ADDRS = common.EnvString("PAYMENT_ADDRS", "localhost:5500")
+	RABBITMQ_URL          = common.EnvString("RABBITMQ_URL", "amqp://ammar:secret@localhost:5672/")
+	PAYMENT_ADDRS         = common.EnvString("PAYMENT_ADDRS", "localhost:5500")
+	STRIPE_WEBHOOK_SECRET = common.EnvString("STRIPE_WEBHOOK_SECRET", "")
 )
 
 func main() {
@@ -32,17 +33,21 @@ func run() error {
 
 	rmq, err := rabbitmq.NewRabbitMq(RABBITMQ_URL)
 	if err != nil {
-		return fmt.Errorf("initialize RabbitMQ: %w", err)
+		return err
 	}
 	defer rmq.Close()
 
 	if err := rmq.QueueDeclare(rabbitmq.DefaultOrderCreatedConfig); err != nil {
 		return fmt.Errorf("declare order-created queue: %w", err)
 	}
+	if err := rmq.QueueDeclare(rabbitmq.DefaultOrderPaidConfig); err != nil {
+		return fmt.Errorf("declare order-paid queue: %w", err)
+	}
 
 	stripeSvc := NewStripe()
-	paymentSvc := NewPaymentService(stripeSvc)
-	orderHandler := NewStripeOrderCreatedHandler(paymentSvc)
+	orderPaidPublisher := NewRabbitMQOrderPaidPublisher(rmq)
+	paymentSvc := NewPaymentService(stripeSvc, orderPaidPublisher)
+	orderHandler := NewOrderHandler(paymentSvc)
 	if err := rabbitmq.Consume(
 		ctx,
 		rabbitmq.OrderCreatedQueue,
@@ -51,11 +56,11 @@ func run() error {
 		rmq,
 		orderHandler.Handle,
 	); err != nil {
-		return fmt.Errorf("start order-created consumer: %w", err)
+		return fmt.Errorf("Error start order-created consumer: %w", err)
 	}
 
 	mux := http.NewServeMux()
-	handler := NewHandler()
+	handler := NewHandler(STRIPE_WEBHOOK_SECRET, paymentSvc)
 	handler.RegisterRoutes(mux)
 	server := &http.Server{
 		Addr:    PAYMENT_ADDRS,
