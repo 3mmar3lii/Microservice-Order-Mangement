@@ -3,7 +3,7 @@ package main
 import "context"
 
 type PaymentProcessor interface {
-	Process(context.Context,Order) error
+	Process(context.Context,Order)  (string, error)
 }
 
 

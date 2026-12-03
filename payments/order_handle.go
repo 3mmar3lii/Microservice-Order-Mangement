@@ -4,18 +4,20 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
+
 )
 
-type StripeOrderCreatedHandler struct {
+type OrderHandler struct {
 	paymentProcessor PaymentProcessor
 }
 
-func NewStripeOrderCreatedHandler(paymentProcessor PaymentProcessor) *StripeOrderCreatedHandler {
-	return &StripeOrderCreatedHandler{paymentProcessor: paymentProcessor}
+func NewOrderHandler(paymentProcessor PaymentProcessor) *OrderHandler {
+	return &OrderHandler{paymentProcessor: paymentProcessor}
 }
 
-func (h *StripeOrderCreatedHandler) Handle(ctx context.Context, body []byte) error {
+func (h *OrderHandler) Handle(ctx context.Context, body []byte) error {
 	if h == nil || h.paymentProcessor == nil {
 		return fmt.Errorf("payment processor is not configured")
 	}
@@ -30,8 +32,11 @@ func (h *StripeOrderCreatedHandler) Handle(ctx context.Context, body []byte) err
 		return fmt.Errorf("order-created event has no order ID")
 	}
 
-	if err := h.paymentProcessor.Process(ctx, order); err != nil {
+	paymentUrl, err := h.paymentProcessor.Process(ctx, order);
+	if err != nil {
 		return fmt.Errorf("process payment for order %q: %w", order.ID, err)
 	}
+
+		log.Printf("Created Stripe checkout session for order %s: %s", order.ID,paymentUrl )
 	return nil
 }

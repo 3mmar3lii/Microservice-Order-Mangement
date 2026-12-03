@@ -25,3 +25,20 @@ func WriteError(w http.ResponseWriter, status int, message string) {
 		"error": message,
 	})
 }
+
+func Marshal(body any) ([]byte, error) {
+	payload, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("marshal data: %w", err)
+	}
+
+	return payload, nil
+}
+
+func UnMarshal(data []byte) (any, error) {
+	var payload any
+	if err := json.Unmarshal(data, &payload); err != nil {
+		return nil, fmt.Errorf("unmarshal data: %w", err)
+	}
+	return payload, nil
+}
