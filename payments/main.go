@@ -69,10 +69,10 @@ func run() error {
 
 	serverErr := make(chan error, 1)
 	go func() {
+		log.Printf("Listening for incoming webhooks on %s", PAYMENT_ADDRS)
 		serverErr <- server.ListenAndServe()
 	}()
 
-	log.Printf("Listening for incoming webhooks on %s", PAYMENT_ADDRS)
 	log.Printf("Listening for order-created events on %s", rabbitmq.OrderCreatedQueue)
 
 	select {
