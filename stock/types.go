@@ -32,4 +32,19 @@ type StockService interface {
 // DB
 type StockStore interface {
 	CheckOrderInStockStore(context.Context, StockOrderRequest) (*StockOrderResponse, error)
+	UpdateOrderInStockStore(context.Context, Order) error
+}
+type Item struct {
+	ID             string
+	Quantity       int32
+	Name           string
+	CurrencyCode   string
+	UnitPriceMinor int64
+}
+
+type Order struct {
+	ID         string
+	CustomerID string
+	Status     string
+	Items      []Item
 }

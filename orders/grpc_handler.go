@@ -6,6 +6,8 @@ import (
 
 	pb "github.com/ammar-alaa/common/api"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type grpcHandler struct {
@@ -59,4 +61,11 @@ func (h *grpcHandler) CreateOrder(c context.Context, orderRequest *pb.CreateOrde
 		Status:     order.Status,
 		Items:      orderItems,
 	}, nil
+}
+
+func (h *grpcHandler) UpdateOrderStatus(ctx context.Context, request *pb.UpdateOrderStatusRequest) (*pb.UpdateOrderStatusResponse, error) {
+	if request == nil {
+		return nil, status.Error(codes.InvalidArgument, "order status request is required")
+	}
+	return h.service.UpdateOrderStatus(ctx, request)
 }

@@ -17,12 +17,19 @@ import (
 
 var (
 	grpcAddr      = common.EnvString("GRPC_ADDR", "localhost:2000")
-	ORDERS_DB_URL = common.EnvString("ORDERS_DB_URL", "postgres://ammar:secret@localhost:5432/orders_db?sslmode=disable")
+	ORDERS_DB_URL = common.EnvString("ORDERS_DB_URL", "")
 	STOCK_ADDR    = common.EnvString("STOCK_ADDR", "localhost:2001")
-	RABBITMQ_URL  = common.EnvString("RABBITMQ_URL", "amqp://ammar:secret@localhost:5672/")
+	RABBITMQ_URL  = common.EnvString("RABBITMQ_URL", "")
 )
 
 func main() {
+	if ORDERS_DB_URL == "" {
+		log.Fatal("ORDERS_DB_URL is required")
+	}
+	if RABBITMQ_URL == "" {
+		log.Fatal("RABBITMQ_URL is required")
+	}
+
 	ctx := context.Background()
 	pool, err := postgres.NewPool(ctx, ORDERS_DB_URL)
 	if err != nil {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	pb "github.com/ammar-alaa/common/api"
 )
 
 type Item struct {
@@ -27,9 +28,11 @@ type Order struct {
 // Store Interface for Service layer - Bussiness
 type OrderService interface {
 	CreateOrder(context.Context, CreateOrderRequest) (Order, error)
+	UpdateOrderStatus(context.Context, *pb.UpdateOrderStatusRequest) (*pb.UpdateOrderStatusResponse, error)
 }
 
 // Store Interface for DB
 type OrderStore interface {
 	Create(context.Context, CreateOrderRequest) (Order, error)
+	UpdateOrderStatus(context.Context, string) error
 }
