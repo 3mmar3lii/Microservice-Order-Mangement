@@ -3,6 +3,7 @@
 ## System Design
 
 ![Order management system design](system-design/design1.png)
+![Updated order management system design](system-design/design2.png)
 
 ## Sample stock products
 
