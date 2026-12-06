@@ -8,6 +8,14 @@ option go_package = "github/ammar-alaa/order-mangement/common/api";
 
 service OrderService {
   rpc CreateOrder(CreateOrderRequest) returns (Order);
+  rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (UpdateOrderStatusResponse);
+}
+
+message UpdateOrderStatusResponse {
+  string status = 1;
+}
+message UpdateOrderStatusRequest {
+  string orderIdToUpdate = 1;
 }
 
 service StockService {

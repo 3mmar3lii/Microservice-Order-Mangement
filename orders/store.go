@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -75,4 +76,38 @@ func (s *PostgresOrderStore) Create(ctx context.Context, request CreateOrderRequ
 
 	order.Items = append([]Item(nil), request.Items...)
 	return order, nil
+}
+
+func (s *PostgresOrderStore) UpdateOrderStatus(ctx context.Context, orderId string) error {
+	orderID := strings.TrimSpace(orderId)
+	if orderID == "" {
+		return errors.New("order ID is required")
+	}
+	query := `
+	UPDATE public.orders
+	SET status = 'paid'
+WHERE id = $1 AND status = 'pending'`
+	result, err := s.pgxpool.Exec(ctx, query, orderID)
+	if err != nil {
+		return fmt.Errorf("update status for order %q: %w", orderID, err)
+	}
+	if result.RowsAffected() == 1 {
+		return nil
+	}
+
+	var currentStatus string
+	err = s.pgxpool.QueryRow(ctx, `
+	SELECT status FROM public.orders WHERE id = $1
+`, orderID).Scan(&currentStatus)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return fmt.Errorf("order %q not found", orderID)
+	}
+	if err != nil {
+		return fmt.Errorf("read status for order %q: %w", orderID, err)
+	}
+	if currentStatus == "paid" {
+		return nil
+	}
+
+	return fmt.Errorf("cannot mark order %q as paid from status %q", orderID, currentStatus)
 }

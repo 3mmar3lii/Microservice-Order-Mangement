@@ -21,6 +21,94 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type UpdateOrderStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateOrderStatusResponse) Reset() {
+	*x = UpdateOrderStatusResponse{}
+	mi := &file_api_oms_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateOrderStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateOrderStatusResponse) ProtoMessage() {}
+
+func (x *UpdateOrderStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_oms_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateOrderStatusResponse.ProtoReflect.Descriptor instead.
+func (*UpdateOrderStatusResponse) Descriptor() ([]byte, []int) {
+	return file_api_oms_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *UpdateOrderStatusResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+type UpdateOrderStatusRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	OrderIdToUpdate string                 `protobuf:"bytes,1,opt,name=orderIdToUpdate,proto3" json:"orderIdToUpdate,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *UpdateOrderStatusRequest) Reset() {
+	*x = UpdateOrderStatusRequest{}
+	mi := &file_api_oms_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateOrderStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateOrderStatusRequest) ProtoMessage() {}
+
+func (x *UpdateOrderStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_oms_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateOrderStatusRequest.ProtoReflect.Descriptor instead.
+func (*UpdateOrderStatusRequest) Descriptor() ([]byte, []int) {
+	return file_api_oms_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *UpdateOrderStatusRequest) GetOrderIdToUpdate() string {
+	if x != nil {
+		return x.OrderIdToUpdate
+	}
+	return ""
+}
+
 type Items struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ID             string                 `protobuf:"bytes,1,opt,name=ID,proto3" json:"ID,omitempty"`
@@ -34,7 +122,7 @@ type Items struct {
 
 func (x *Items) Reset() {
 	*x = Items{}
-	mi := &file_api_oms_proto_msgTypes[0]
+	mi := &file_api_oms_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -46,7 +134,7 @@ func (x *Items) String() string {
 func (*Items) ProtoMessage() {}
 
 func (x *Items) ProtoReflect() protoreflect.Message {
-	mi := &file_api_oms_proto_msgTypes[0]
+	mi := &file_api_oms_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59,7 +147,7 @@ func (x *Items) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Items.ProtoReflect.Descriptor instead.
 func (*Items) Descriptor() ([]byte, []int) {
-	return file_api_oms_proto_rawDescGZIP(), []int{0}
+	return file_api_oms_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Items) GetID() string {
@@ -107,7 +195,7 @@ type CheckIfItemIsInStockResponse struct {
 
 func (x *CheckIfItemIsInStockResponse) Reset() {
 	*x = CheckIfItemIsInStockResponse{}
-	mi := &file_api_oms_proto_msgTypes[1]
+	mi := &file_api_oms_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -119,7 +207,7 @@ func (x *CheckIfItemIsInStockResponse) String() string {
 func (*CheckIfItemIsInStockResponse) ProtoMessage() {}
 
 func (x *CheckIfItemIsInStockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_oms_proto_msgTypes[1]
+	mi := &file_api_oms_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -132,7 +220,7 @@ func (x *CheckIfItemIsInStockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckIfItemIsInStockResponse.ProtoReflect.Descriptor instead.
 func (*CheckIfItemIsInStockResponse) Descriptor() ([]byte, []int) {
-	return file_api_oms_proto_rawDescGZIP(), []int{1}
+	return file_api_oms_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CheckIfItemIsInStockResponse) GetIsAvailable() bool {
@@ -159,7 +247,7 @@ type ItemsWithQuantity struct {
 
 func (x *ItemsWithQuantity) Reset() {
 	*x = ItemsWithQuantity{}
-	mi := &file_api_oms_proto_msgTypes[2]
+	mi := &file_api_oms_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -171,7 +259,7 @@ func (x *ItemsWithQuantity) String() string {
 func (*ItemsWithQuantity) ProtoMessage() {}
 
 func (x *ItemsWithQuantity) ProtoReflect() protoreflect.Message {
-	mi := &file_api_oms_proto_msgTypes[2]
+	mi := &file_api_oms_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -184,7 +272,7 @@ func (x *ItemsWithQuantity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ItemsWithQuantity.ProtoReflect.Descriptor instead.
 func (*ItemsWithQuantity) Descriptor() ([]byte, []int) {
-	return file_api_oms_proto_rawDescGZIP(), []int{2}
+	return file_api_oms_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ItemsWithQuantity) GetID() string {
@@ -210,7 +298,7 @@ type CheckIfItemIsInStockRequest struct {
 
 func (x *CheckIfItemIsInStockRequest) Reset() {
 	*x = CheckIfItemIsInStockRequest{}
-	mi := &file_api_oms_proto_msgTypes[3]
+	mi := &file_api_oms_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -222,7 +310,7 @@ func (x *CheckIfItemIsInStockRequest) String() string {
 func (*CheckIfItemIsInStockRequest) ProtoMessage() {}
 
 func (x *CheckIfItemIsInStockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_oms_proto_msgTypes[3]
+	mi := &file_api_oms_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -235,7 +323,7 @@ func (x *CheckIfItemIsInStockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckIfItemIsInStockRequest.ProtoReflect.Descriptor instead.
 func (*CheckIfItemIsInStockRequest) Descriptor() ([]byte, []int) {
-	return file_api_oms_proto_rawDescGZIP(), []int{3}
+	return file_api_oms_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CheckIfItemIsInStockRequest) GetItems() []*ItemsWithQuantity {
@@ -255,7 +343,7 @@ type CreateOrderRequest struct {
 
 func (x *CreateOrderRequest) Reset() {
 	*x = CreateOrderRequest{}
-	mi := &file_api_oms_proto_msgTypes[4]
+	mi := &file_api_oms_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -267,7 +355,7 @@ func (x *CreateOrderRequest) String() string {
 func (*CreateOrderRequest) ProtoMessage() {}
 
 func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_oms_proto_msgTypes[4]
+	mi := &file_api_oms_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -280,7 +368,7 @@ func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOrderRequest.ProtoReflect.Descriptor instead.
 func (*CreateOrderRequest) Descriptor() ([]byte, []int) {
-	return file_api_oms_proto_rawDescGZIP(), []int{4}
+	return file_api_oms_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateOrderRequest) GetCustomerID() string {
@@ -309,7 +397,7 @@ type Order struct {
 
 func (x *Order) Reset() {
 	*x = Order{}
-	mi := &file_api_oms_proto_msgTypes[5]
+	mi := &file_api_oms_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -321,7 +409,7 @@ func (x *Order) String() string {
 func (*Order) ProtoMessage() {}
 
 func (x *Order) ProtoReflect() protoreflect.Message {
-	mi := &file_api_oms_proto_msgTypes[5]
+	mi := &file_api_oms_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -334,7 +422,7 @@ func (x *Order) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Order.ProtoReflect.Descriptor instead.
 func (*Order) Descriptor() ([]byte, []int) {
-	return file_api_oms_proto_rawDescGZIP(), []int{5}
+	return file_api_oms_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Order) GetID() string {
@@ -369,7 +457,11 @@ var File_api_oms_proto protoreflect.FileDescriptor
 
 const file_api_oms_proto_rawDesc = "" +
 	"\n" +
-	"\rapi/oms.proto\x12\x03api\"\xa5\x01\n" +
+	"\rapi/oms.proto\x12\x03api\"3\n" +
+	"\x19UpdateOrderStatusResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\"D\n" +
+	"\x18UpdateOrderStatusRequest\x12(\n" +
+	"\x0forderIdToUpdate\x18\x01 \x01(\tR\x0forderIdToUpdate\"\xa5\x01\n" +
 	"\x05Items\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\tR\x02ID\x12\x12\n" +
 	"\x04Name\x18\x02 \x01(\tR\x04Name\x12\x1a\n" +
@@ -397,10 +489,11 @@ const file_api_oms_proto_rawDesc = "" +
 	"customerID\x12\x16\n" +
 	"\x06Status\x18\x03 \x01(\tR\x06Status\x12 \n" +
 	"\x05Items\x18\x04 \x03(\v2\n" +
-	".api.ItemsR\x05Items2B\n" +
+	".api.ItemsR\x05Items2\x96\x01\n" +
 	"\fOrderService\x122\n" +
 	"\vCreateOrder\x12\x17.api.CreateOrderRequest\x1a\n" +
-	".api.Order2h\n" +
+	".api.Order\x12R\n" +
+	"\x11UpdateOrderStatus\x12\x1d.api.UpdateOrderStatusRequest\x1a\x1e.api.UpdateOrderStatusResponse2h\n" +
 	"\fStockService\x12X\n" +
 	"\x11CheckOrderInStock\x12 .api.CheckIfItemIsInStockRequest\x1a!.api.CheckIfItemIsInStockResponseB.Z,github/ammar-alaa/order-mangement/common/apib\x06proto3"
 
@@ -416,26 +509,30 @@ func file_api_oms_proto_rawDescGZIP() []byte {
 	return file_api_oms_proto_rawDescData
 }
 
-var file_api_oms_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_api_oms_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_api_oms_proto_goTypes = []any{
-	(*Items)(nil),                        // 0: api.Items
-	(*CheckIfItemIsInStockResponse)(nil), // 1: api.CheckIfItemIsInStockResponse
-	(*ItemsWithQuantity)(nil),            // 2: api.ItemsWithQuantity
-	(*CheckIfItemIsInStockRequest)(nil),  // 3: api.CheckIfItemIsInStockRequest
-	(*CreateOrderRequest)(nil),           // 4: api.CreateOrderRequest
-	(*Order)(nil),                        // 5: api.Order
+	(*UpdateOrderStatusResponse)(nil),    // 0: api.UpdateOrderStatusResponse
+	(*UpdateOrderStatusRequest)(nil),     // 1: api.UpdateOrderStatusRequest
+	(*Items)(nil),                        // 2: api.Items
+	(*CheckIfItemIsInStockResponse)(nil), // 3: api.CheckIfItemIsInStockResponse
+	(*ItemsWithQuantity)(nil),            // 4: api.ItemsWithQuantity
+	(*CheckIfItemIsInStockRequest)(nil),  // 5: api.CheckIfItemIsInStockRequest
+	(*CreateOrderRequest)(nil),           // 6: api.CreateOrderRequest
+	(*Order)(nil),                        // 7: api.Order
 }
 var file_api_oms_proto_depIdxs = []int32{
-	0, // 0: api.CheckIfItemIsInStockResponse.Items:type_name -> api.Items
-	2, // 1: api.CheckIfItemIsInStockRequest.Items:type_name -> api.ItemsWithQuantity
-	2, // 2: api.CreateOrderRequest.Items:type_name -> api.ItemsWithQuantity
-	0, // 3: api.Order.Items:type_name -> api.Items
-	4, // 4: api.OrderService.CreateOrder:input_type -> api.CreateOrderRequest
-	3, // 5: api.StockService.CheckOrderInStock:input_type -> api.CheckIfItemIsInStockRequest
-	5, // 6: api.OrderService.CreateOrder:output_type -> api.Order
-	1, // 7: api.StockService.CheckOrderInStock:output_type -> api.CheckIfItemIsInStockResponse
-	6, // [6:8] is the sub-list for method output_type
-	4, // [4:6] is the sub-list for method input_type
+	2, // 0: api.CheckIfItemIsInStockResponse.Items:type_name -> api.Items
+	4, // 1: api.CheckIfItemIsInStockRequest.Items:type_name -> api.ItemsWithQuantity
+	4, // 2: api.CreateOrderRequest.Items:type_name -> api.ItemsWithQuantity
+	2, // 3: api.Order.Items:type_name -> api.Items
+	6, // 4: api.OrderService.CreateOrder:input_type -> api.CreateOrderRequest
+	1, // 5: api.OrderService.UpdateOrderStatus:input_type -> api.UpdateOrderStatusRequest
+	5, // 6: api.StockService.CheckOrderInStock:input_type -> api.CheckIfItemIsInStockRequest
+	7, // 7: api.OrderService.CreateOrder:output_type -> api.Order
+	0, // 8: api.OrderService.UpdateOrderStatus:output_type -> api.UpdateOrderStatusResponse
+	3, // 9: api.StockService.CheckOrderInStock:output_type -> api.CheckIfItemIsInStockResponse
+	7, // [7:10] is the sub-list for method output_type
+	4, // [4:7] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name
 	4, // [4:4] is the sub-list for extension extendee
 	0, // [0:4] is the sub-list for field type_name
@@ -452,7 +549,7 @@ func file_api_oms_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_oms_proto_rawDesc), len(file_api_oms_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

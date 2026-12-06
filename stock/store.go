@@ -5,16 +5,22 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
+
+	pb "github.com/ammar-alaa/common/api"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type PostgresStockStore struct {
-	db *pgxpool.Pool
+	db          *pgxpool.Pool
+	orderClient pb.OrderServiceClient
 }
 
-func NewPostgresStore(db *pgxpool.Pool) *PostgresStockStore {
-	return &PostgresStockStore{db}
+func NewPostgresStore(db *pgxpool.Pool, orderClient pb.OrderServiceClient) *PostgresStockStore {
+	return &PostgresStockStore{db: db,
+		orderClient: orderClient,
+	}
 }
 
 func (s *PostgresStockStore) CheckOrderInStockStore(ctx context.Context, items StockOrderRequest) (*StockOrderResponse, error) {
@@ -77,9 +83,81 @@ func (s *PostgresStockStore) CheckOrderInStockStore(ctx context.Context, items S
 		product.Quantity = item.Quantity
 		responseItems = append(responseItems, product)
 	}
-
 	return &StockOrderResponse{
 		IsAvailable: true,
 		Items:       responseItems,
 	}, nil
+}
+
+func (s *PostgresStockStore) UpdateOrderInStockStore(ctx context.Context, order Order) error {
+	log.Printf("Updating stock for order %v", order)
+
+	if err := validateOrder(order); err != nil {
+		return err
+	}
+
+	if s.orderClient == nil {
+		return errors.New("order service client is not configured")
+	}
+
+	query := `UPDATE public.products
+	SET quantity = quantity - $1
+	WHERE id = $2
+	  AND quantity >= $1;`
+
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin stock update for order %q: %w", order.ID, err)
+	}
+	defer tx.Rollback(ctx)
+
+	for _, item := range order.Items {
+		result, err := tx.Exec(ctx, query, item.Quantity, item.ID)
+		if err != nil {
+			return fmt.Errorf("update stock for product %q in order %q: %w", item.ID, order.ID, err)
+		}
+		if result.RowsAffected() != 1 {
+			return fmt.Errorf("could not update stock for product %q in order %q: product not found or insufficient stock", item.ID, order.ID)
+		}
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit stock update for order %q: %w", order.ID, err)
+	}
+
+	response, err := s.orderClient.UpdateOrderStatus(ctx, &pb.UpdateOrderStatusRequest{
+		OrderIdToUpdate: order.ID,
+	})
+	if err != nil {
+		return fmt.Errorf("update order %q status: %w", order.ID, err)
+	}
+	if response == nil || response.GetStatus() != "paid" {
+		status := ""
+		if response != nil {
+			status = response.GetStatus()
+		}
+		return fmt.Errorf("order %q status is %q, want %q", order.ID, status, "paid")
+	}
+	return nil
+}
+
+func validateOrder(order Order) error {
+
+	if strings.TrimSpace(order.ID) == "" {
+		return errors.New("no order id to update")
+	}
+	if len(order.Items) == 0 {
+		return errors.New("order has no items to update")
+	}
+
+	for _, item := range order.Items {
+		if strings.TrimSpace(item.ID) == "" {
+			return errors.New("order contains an item with no product id")
+		}
+		if item.Quantity <= 0 {
+			return fmt.Errorf("invalid quantity for product %q", item.ID)
+		}
+	}
+
+	return nil
 }

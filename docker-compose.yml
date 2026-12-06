@@ -3,8 +3,8 @@ services:
     image: postgres:16-alpine
     container_name: oms_postgres
     environment:
-      POSTGRES_USER: ammar
-      POSTGRES_PASSWORD: secret
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: orders_db # الداتابيز الافتراضية الأولى
     ports:
       - "5432:5432"
@@ -17,8 +17,8 @@ services:
     container_name: oms_rabbitmq
     hostname: oms_rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: ammar
-      RABBITMQ_DEFAULT_PASS: secret
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?set RABBITMQ_DEFAULT_USER in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?set RABBITMQ_DEFAULT_PASS in .env}
     ports:
       - "5672:5672"   # AMQP port for your Go services (orders & stock)
       - "15672:15672" # Visual Management UI
@@ -31,6 +31,24 @@ services:
       retries: 5
     restart: unless-stopped
 
+  redis:
+    image: redis:7-alpine
+    container_name: oms_redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD}\""]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   rabbitmq_data:
+  redis_data:

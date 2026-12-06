@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	pb "github.com/ammar-alaa/common/api"
@@ -96,4 +97,25 @@ func (s *service) publishOrderCreated(ctx context.Context, queueName string, ord
 		return err
 	}
 	return nil
+}
+
+func (s *service) UpdateOrderStatus(ctx context.Context, request *pb.UpdateOrderStatusRequest) (*pb.UpdateOrderStatusResponse, error) {
+	if s == nil || s.store == nil {
+		return nil, errors.New("order store is not configured")
+	}
+	if request == nil {
+		return nil, errors.New("order status request is required")
+	}
+
+	orderID := strings.TrimSpace(request.OrderIdToUpdate)
+	if orderID == "" {
+		return nil, errors.New("order ID is required")
+	}
+
+	 err := s.store.UpdateOrderStatus(ctx, orderID)
+	if err != nil {
+		return nil, fmt.Errorf("update status for order %q: %w", orderID, err)
+	}
+
+	return &pb.UpdateOrderStatusResponse{Status: "paid"}, nil
 }
